@@ -1,0 +1,8 @@
+{
+  "name": "HelpBridge",
+  "description": "AI-Powered Community Assistance and Resource Matching System connecting requesters with NGOs, volunteers, donors, and emergency support.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

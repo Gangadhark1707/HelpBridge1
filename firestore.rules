@@ -1,0 +1,92 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function hasNonEmptyString(data, key) {
+      return key in data && data[key] is string && data[key].size() > 0 && data[key].size() <= 2000;
+    }
+
+    // User profile and personal health vault
+    match /users/{userId} {
+      allow read: if true;
+      allow write: if request.resource.data.keys().hasAll(['id', 'name', 'email', 'role'])
+                   && hasNonEmptyString(request.resource.data, 'name')
+                   && hasNonEmptyString(request.resource.data, 'email');
+    }
+
+    // Emergency community assistance requests
+    match /emergency_requests/{requestId} {
+      allow read: if true;
+      allow create, update: if request.resource.data.keys().hasAll(['userId', 'category', 'description', 'status'])
+                            && hasNonEmptyString(request.resource.data, 'description');
+      allow delete: if true;
+    }
+
+    // Verified volunteers
+    match /volunteers/{volunteerId} {
+      allow read: if true;
+      allow write: if hasNonEmptyString(request.resource.data, 'name');
+    }
+
+    // Verified NGOs
+    match /ngos/{ngoId} {
+      allow read: if true;
+      allow write: if hasNonEmptyString(request.resource.data, 'name');
+    }
+
+    // Relief resources & logistics
+    match /resources/{resourceId} {
+      allow read: if true;
+      allow write: if hasNonEmptyString(request.resource.data, 'resourceType');
+    }
+
+    // Help categories managed by Admin
+    match /categories/{categoryId} {
+      allow read: if true;
+      allow write: if hasNonEmptyString(request.resource.data, 'name');
+      allow delete: if true;
+    }
+
+    // Conversations & Private Messages
+    match /conversations/{conversationId} {
+      allow read: if true;
+      allow write: if request.resource.data.keys().hasAll(['requestId', 'seekerId', 'volunteerId']);
+    }
+
+    match /messages/{messageId} {
+      allow read: if true;
+      allow write: if request.resource.data.keys().hasAll(['conversationId', 'senderId', 'receiverId', 'text'])
+                   && hasNonEmptyString(request.resource.data, 'text');
+    }
+
+    // Volunteer ratings & feedback
+    match /feedback/{feedbackId} {
+      allow read: if true;
+      allow write: if request.resource.data.keys().hasAll(['requestId', 'seekerId', 'volunteerId', 'rating'])
+                   && request.resource.data.rating is number
+                   && request.resource.data.rating >= 1
+                   && request.resource.data.rating <= 5;
+    }
+
+    // User & Volunteer complaints
+    match /complaints/{complaintId} {
+      allow read: if true;
+      allow write: if request.resource.data.keys().hasAll(['userId', 'subject', 'description', 'status'])
+                   && hasNonEmptyString(request.resource.data, 'subject');
+    }
+
+    // Admin & Fraud console audit logs
+    match /admin_fraud_logs/{logId} {
+      allow read, write: if true;
+    }
+
+    // Academic & system deliverables metadata
+    match /academic_deliverables/{docId} {
+      allow read, write: if true;
+    }
+
+    // Admin permission requests from other accounts
+    match /admin_access_requests/{requestId} {
+      allow read, write: if true;
+    }
+  }
+}
